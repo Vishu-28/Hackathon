@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email OTP Verification</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* General Body Styling */
+    body {
+      background: linear-gradient(135deg, #4e54c8, #8f94fb);
+      font-family: 'Arial', sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+    }
+
+    .card-header {
+      background-color: #4e54c8;
+      color: #fff;
+      text-align: center;
+      font-weight: bold;
+      padding: 15px;
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+    }
+
+    .otp-input {
+      width: 50px;
+      height: 50px;
+      margin: 0 5px;
+      text-align: center;
+      font-size: 1.5rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .otp-input:focus {
+      border-color: #4e54c8;
+      outline: none;
+      box-shadow: 0 0 5px rgba(78, 84, 200, 0.5);
+    }
+
+    .btn-primary {
+      background-color: #4e54c8;
+      border: none;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #3d42b3;
+    }
+
+    .resend-link {
+      color: #4e54c8;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .resend-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      Verify Your Email
+    </div>
+    <div class="card-body">
+      <form id="otpForm" method="POST" action="{{ url_for('verify_otp') }}">
+        <p class="text-center mb-4">Enter the 6-digit OTP sent to your email.</p>
+        <div class="d-flex justify-content-center mb-4">
+          <input type="text" class="otp-input" name="otp1" maxlength="1" required>
+          <input type="text" class="otp-input" name="otp2" maxlength="1" required>
+          <input type="text" class="otp-input" name="otp3" maxlength="1" required>
+          <input type="text" class="otp-input" name="otp4" maxlength="1" required>
+          <input type="text" class="otp-input" name="otp5" maxlength="1" required>
+          <input type="text" class="otp-input" name="otp6" maxlength="1" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Verify OTP</button>
+      </form>
+      <div class="text-center mt-3">
+        <p>Didn't receive the OTP? <a href="/signup" class="resend-link">Resend OTP</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const otpInputs = document.querySelectorAll('.otp-input');
+
+    otpInputs.forEach((input, index) => {
+      input.addEventListener('input', () => {
+        // Move to the next input field if a digit is entered
+        if (input.value.length === 1 && index < otpInputs.length - 1) {
+          otpInputs[index + 1].focus();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        // Allow backspace to move focus back
+        if (e.key === 'Backspace' && index > 0 && !input.value) {
+          otpInputs[index - 1].focus();
+        }
+      });
+    });
+
+    // Submit form handler
+    document.getElementById('otpForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const otp = Array.from(otpInputs).map(input => input.value).join('');
+      if (otp.length === 6) {
+        // Add a hidden input field with the combined OTP value
+        const hiddenOtpInput = document.createElement('input');
+        hiddenOtpInput.type = 'hidden';
+        hiddenOtpInput.name = 'otp';
+        hiddenOtpInput.value = otp;
+        e.target.appendChild(hiddenOtpInput);
+
+        // Proceed with form submission
+        e.target.submit();
+      } else {
+        alert('Please enter all 6 digits.');
+      }
+    });
+  </script>
+</body>
+</html>

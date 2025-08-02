@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* General reset and body styling */
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Roboto', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Animated Particle Background */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 80%);
+      background-repeat: no-repeat;
+      background-size: 150%;
+      animation: pulse 6s infinite alternate;
+    }
+
+    body::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #6a11cb, #2575fc, #ff758c, #ff7eb3);
+      mix-blend-mode: overlay;
+      opacity: 0.8;
+      z-index: 1;
+    }
+
+    @keyframes pulse {
+      0% {
+        background-size: 100%;
+      }
+      100% {
+        background-size: 200%;
+      }
+    }
+
+    /* Particle effect */
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    /* Card design */
+    .card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      border: 1px solid #ddd;
+    }
+
+    .form-control:focus {
+      border-color: #6a11cb;
+      box-shadow: 0 0 10px rgba(106, 17, 203, 0.5);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: bold;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(90deg, #2575fc 0%, #6a11cb 100%);
+      transform: scale(1.05);
+    }
+
+    .text-center a {
+      color: #2575fc;
+      font-weight: bold;
+    }
+
+    .text-center a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <div class="container d-flex justify-content-center align-items-center">
+    <div class="card shadow-lg p-5" style="width: 28rem;">
+      <div class="card-body">
+        <h3 class="card-title text-center mb-4">Welcome Back!</h3>
+        <form action="/login" method="post">
+          <div class="form-group mb-3">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" class="form-control" placeholder="Enter your username" required>
+          </div>
+          <div class="form-group mb-4">
+            <label for="password">Password</label>
+            <div class="input-group">
+              <input type="password" name="password" id="password" class="form-control" placeholder="Enter your password" required>
+              <div class="input-group-append">
+                <span class="input-group-text" onclick="togglePassword()">
+                  <i class="fas fa-eye" id="toggle-icon"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+        <div class="text-center mt-4">
+          <p>Don't have an account? <a href="signup">Signup</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <script>
+    /* Particle Canvas */
+    const canvas = document.getElementById("particle-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let colors = ["#ff758c", "#6a11cb", "#2575fc", "#ff7eb3"];
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    class Particle {
+      constructor(x, y, radius, color, speed) {
+        this.x = x;
+        this.y = y;
+        this.radius = radius;
+        this.color = color;
+        this.speed = speed;
+        this.angle = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        this.angle += this.speed;
+        this.x += Math.cos(this.angle) * 0.5;
+        this.y += Math.sin(this.angle) * 0.5;
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.closePath();
+      }
+    }
+
+    function createParticles() {
+      for (let i = 0; i < 100; i++) {
+        let x = Math.random() * canvas.width;
+        let y = Math.random() * canvas.height;
+        let radius = Math.random() * 3 + 1;
+        let color = colors[Math.floor(Math.random() * colors.length)];
+        let speed = Math.random() * 0.05;
+        particles.push(new Particle(x, y, radius, color, speed));
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((particle) => {
+        particle.update();
+        particle.draw();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    createParticles();
+    animateParticles();
+  </script>
+</body>
+</html>

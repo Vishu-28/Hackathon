@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course_name }} - Course Detail</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Roboto', sans-serif;
+        }
+        .container {
+            margin-top: 50px;
+        }
+        .embed-responsive {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #343a40;
+        }
+        .btn-primary {
+            background-color: #6a11cb;
+            border: none;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #2575fc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>{{ course_name }}</h2>
+        <div class="embed-responsive embed-responsive-16by9">
+            <iframe class="embed-responsive-item" src="{{ video_url.replace('watch?v=', 'embed/') }}" allowfullscreen></iframe>
+        </div>
+        <div class="mt-4">
+            <h4>Instructions for the Quiz</h4>
+            <p>After watching the video, click the button below to start the quiz.</p>
+            <button class="btn btn-primary" onclick="startQuiz()">Start Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        function startQuiz() {
+            // Redirect to the quiz page
+            window.location.href = "/quiz/{{ course_name }}";
+        }
+    </script>
+</body>
+</html>
